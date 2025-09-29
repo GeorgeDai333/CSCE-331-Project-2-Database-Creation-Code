@@ -1,0 +1,54 @@
+-- Create the ENUM type for employee role
+CREATE TYPE employee_role AS ENUM ('manager', 'owner', 'cook', 'cashier', 'anyposition');
+
+-- Create the employees table (before Order table)
+CREATE TABLE employees (
+    employee_id SERIAL PRIMARY KEY,
+    name VARCHAR NOT NULL,
+    role employee_role NOT NULL,
+    password_hash VARCHAR NOT NULL,
+    is_active BOOLEAN NOT NULL,
+    created_at TIMESTAMP NOT NULL
+);
+
+-- Copy it in
+\copy employees (name, role, password_hash, is_active, created_at, employee_id) FROM '/Users/joshuageorgedai/Documents/George/TAMU_3rd_Year/CSCE 331-912/CSV generation/panda_express_employees.csv' DELIMITER ',' CSV HEADER;
+
+-- Create the ENUM type for order status
+CREATE TYPE order_status AS ENUM ('pending', 'completed', 'cancelled');
+
+-- Create the ENUM type for dine option
+CREATE TYPE dine_option AS ENUM ('dine_in', 'takeout', 'delivery');
+
+-- Create the Order table (before payments table)
+CREATE TABLE orders (
+    order_id SERIAL PRIMARY KEY,
+    opened_at TIMESTAMP NOT NULL,
+    closed_at TIMESTAMP,
+    status order_status NOT NULL,
+    dine_option dine_option NOT NULL,
+    employee_id INTEGER NOT NULL,
+    CONSTRAINT fk_employee
+        FOREIGN KEY (employee_id)
+        REFERENCES employees (employee_id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+
+-- Create the ENUM type for the payment method
+CREATE TYPE payment_method AS ENUM ('credit_card', 'debit_card', 'cash', 'mobile');
+
+-- Create the Payments table
+CREATE TABLE payments (
+    payment_id SERIAL PRIMARY KEY,
+    order_id INTEGER NOT NULL,
+    method payment_method NOT NULL,
+    amount NUMERIC NOT NULL,
+    paid_at TIMESTAMP NOT NULL,
+    auth_ref VARCHAR,
+    CONSTRAINT fk_order
+        FOREIGN KEY (order_id)
+        REFERENCES orders (order_id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
